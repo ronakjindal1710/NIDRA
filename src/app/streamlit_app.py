@@ -100,6 +100,24 @@ _NIDRA_LOADER_HTML = """
 </script>
 """
 
+# ---------------------------------------------------------------------------
+# Overlay removal — injected via components.html in the finally block so the
+# moon overlay unmounts immediately after inference finishes or errors out.
+# ---------------------------------------------------------------------------
+_NIDRA_LOADER_REMOVE_HTML = """
+<script>
+(function () {
+    var pd = window.parent.document;
+    var el = pd.getElementById('nidra-inference-overlay');
+    if (el) {
+        el.style.transition = 'opacity 0.25s';
+        el.style.opacity = '0';
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 270);
+    }
+})();
+</script>
+"""
+
 st.markdown(
     f"""
     <style>
@@ -1051,58 +1069,62 @@ elif screen == SCREENS[4]:
         if run_s4:
             # Show full-screen animated overlay while inference runs
             components.html(_NIDRA_LOADER_HTML, height=0)
-            from src.inference.predictor import SomniMapPredictor
+            try:
+                from src.inference.predictor import SomniMapPredictor
 
-            rec_dir = PROC_DIR / rec_id
-            meta = json.loads((rec_dir / "metadata.json").read_text(encoding="utf-8"))
-            epochs_full = np.load(rec_dir / "epochs.npy")
-            y_gt = np.load(rec_dir / "labels_stage.npy")
-            ch_mask = np.array(meta["channel_mask"], dtype=np.float32)
+                rec_dir = PROC_DIR / rec_id
+                meta = json.loads((rec_dir / "metadata.json").read_text(encoding="utf-8"))
+                epochs_full = np.load(rec_dir / "epochs.npy")
+                y_gt = np.load(rec_dir / "labels_stage.npy")
+                ch_mask = np.array(meta["channel_mask"], dtype=np.float32)
 
-            model_epochs = epochs_full[:, :, :6].copy()
-            model_ch_mask = ch_mask[:6].copy()
-            if model_ch_mask[0] == 0 and ch_mask[6] == 1:
-                model_epochs[:, :, 0] = epochs_full[:, :, 6]
-                model_ch_mask[0] = 1
+                model_epochs = epochs_full[:, :, :6].copy()
+                model_ch_mask = ch_mask[:6].copy()
+                if model_ch_mask[0] == 0 and ch_mask[6] == 1:
+                    model_epochs[:, :, 0] = epochs_full[:, :, 6]
+                    model_ch_mask[0] = 1
 
-            predictor = SomniMapPredictor(ckpt_name=sel_ckpt, cfg=CFG)
-            pred = predictor.predict_arrays(model_epochs, model_ch_mask, stride_epochs=stride_s4)
-            y_pr = pred["stage_preds"]
-            mask = y_gt >= 0
-            acc = float((y_pr[mask] == y_gt[mask]).mean())
-            mean_c = float(np.mean(pred["stage_confidence"]))
-            n_low = len(pred["low_confidence_epochs"])
+                predictor = SomniMapPredictor(ckpt_name=sel_ckpt, cfg=CFG)
+                pred = predictor.predict_arrays(model_epochs, model_ch_mask, stride_epochs=stride_s4)
+                y_pr = pred["stage_preds"]
+                mask = y_gt >= 0
+                acc = float((y_pr[mask] == y_gt[mask]).mean())
+                mean_c = float(np.mean(pred["stage_confidence"]))
+                n_low = len(pred["low_confidence_epochs"])
 
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Recording Epoch Accuracy", f"{acc*100:.2f}%")
-            c2.metric("Mean Confidence", f"{mean_c:.3f}")
-            c3.metric("Low-Conf Epochs (<0.55)", f"{n_low} / {len(y_pr)}")
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Recording Epoch Accuracy", f"{acc*100:.2f}%")
+                c2.metric("Mean Confidence", f"{mean_c:.3f}")
+                c3.metric("Low-Conf Epochs (<0.55)", f"{n_low} / {len(y_pr)}")
 
-            fig = go.Figure()
-            fig.add_trace(go.Scatter(
-                y=np.where(mask, y_gt, np.nan),
-                name="Ground Truth",
-                line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
-                fill="tozeroy",
-                fillcolor="rgba(255, 255, 255, 0.08)",
-            ))
-            fig.add_trace(go.Scatter(
-                y=y_pr,
-                name="Predicted (NIDRA)",
-                line={"shape": "hv", "width": 2.0, "dash": "dot", "color": LAVENDER_ACCENT},
-            ))
-            fig.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
-            fig.update_layout(xaxis_title="Epoch (30s)")
-            style_editorial_chart(fig, title=f"Hypnogram Comparison — {rec_id}", height=360)
-            st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CFG)
+                fig = go.Figure()
+                fig.add_trace(go.Scatter(
+                    y=np.where(mask, y_gt, np.nan),
+                    name="Ground Truth",
+                    line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
+                    fill="tozeroy",
+                    fillcolor="rgba(255, 255, 255, 0.08)",
+                ))
+                fig.add_trace(go.Scatter(
+                    y=y_pr,
+                    name="Predicted (NIDRA)",
+                    line={"shape": "hv", "width": 2.0, "dash": "dot", "color": LAVENDER_ACCENT},
+                ))
+                fig.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
+                fig.update_layout(xaxis_title="Epoch (30s)")
+                style_editorial_chart(fig, title=f"Hypnogram Comparison — {rec_id}", height=360)
+                st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CFG)
 
-            s4_insights = [
-                f"On {rec_id}, NIDRA achieves {acc*100:.2f}% epoch accuracy ({'strong hypnogram alignment >= 80%' if acc >= 0.80 else 'moderate alignment — inspect transitional boundaries'}) with mean calibrated confidence {mean_c:.3f}.",
-                f"Low-confidence epochs (< 0.55): {n_low}/{len(y_pr)} ({100.0*n_low/max(1,len(y_pr)):.1f}%), typically concentrated around Wake/N1/N2 transitions.",
-            ]
-            if len(ch_mask) > 5 and ch_mask[5] == 0:
-                s4_insights.append(f"EMG_CHIN is missing (channel_mask[5]=0) in {rec_id}, which can introduce N1/N2 vs. REM onset ambiguity.")
-            render_key_insights("Key Insights", s4_insights)
+                s4_insights = [
+                    f"On {rec_id}, NIDRA achieves {acc*100:.2f}% epoch accuracy ({'strong hypnogram alignment >= 80%' if acc >= 0.80 else 'moderate alignment — inspect transitional boundaries'}) with mean calibrated confidence {mean_c:.3f}.",
+                    f"Low-confidence epochs (< 0.55): {n_low}/{len(y_pr)} ({100.0*n_low/max(1,len(y_pr)):.1f}%), typically concentrated around Wake/N1/N2 transitions.",
+                ]
+                if len(ch_mask) > 5 and ch_mask[5] == 0:
+                    s4_insights.append(f"EMG_CHIN is missing (channel_mask[5]=0) in {rec_id}, which can introduce N1/N2 vs. REM onset ambiguity.")
+                render_key_insights("Key Insights", s4_insights)
+            finally:
+                # Always dismiss the overlay — on success or on error
+                components.html(_NIDRA_LOADER_REMOVE_HTML, height=0)
 
 
 # ---------------------------------------------------------------------------
@@ -1657,6 +1679,8 @@ elif screen == SCREENS[9]:
                     s9_insights.append(gt_msg + ".")
 
                 render_key_insights("Key Insights & Multimodal Vitals", s9_insights)
+                # Dismiss the loading overlay now that all results are rendered
+                components.html(_NIDRA_LOADER_REMOVE_HTML, height=0)
         finally:
             if tmp_path is not None:
                 tmp_path.unlink(missing_ok=True)
