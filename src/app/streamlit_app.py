@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1555,6 +1556,102 @@ elif screen == SCREENS[9]:
                 mean_conf = float(np.mean(pred["stage_confidence"]))
                 cap_rate_pct = pred.get("cap_rate_nrem", 0.0) * 100.0
 
+                def _render_screen9_stacked_hypnogram(
+                    pred_stages: np.ndarray,
+                    stage_conf: np.ndarray,
+                    chart_title: str,
+                    gt_stages: np.ndarray | None = None,
+                ) -> None:
+                    """Render 70% top hypnogram + 30% bottom confidence track with shared Epoch x-axis."""
+                    fig_h = make_subplots(
+                        rows=2,
+                        cols=1,
+                        shared_xaxes=True,
+                        vertical_spacing=0.08,
+                        row_heights=[0.70, 0.30],
+                    )
+                    if gt_stages is None:
+                        fig_h.add_trace(
+                            go.Scatter(
+                                y=pred_stages,
+                                name="Predicted Hypnogram (NIDRA)",
+                                line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
+                            ),
+                            row=1,
+                            col=1,
+                        )
+                    else:
+                        fig_h.add_trace(
+                            go.Scatter(
+                                y=np.where(gt_stages >= 0, gt_stages, np.nan),
+                                name="Ground Truth (.txt)",
+                                line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
+                                fill="tozeroy",
+                                fillcolor="rgba(255, 255, 255, 0.08)",
+                            ),
+                            row=1,
+                            col=1,
+                        )
+                        fig_h.add_trace(
+                            go.Scatter(
+                                y=pred_stages,
+                                name="Predicted (NIDRA)",
+                                line={"shape": "hv", "width": 2.0, "dash": "dot", "color": LAVENDER_ACCENT},
+                            ),
+                            row=1,
+                            col=1,
+                        )
+
+                    fig_h.add_trace(
+                        go.Scatter(
+                            y=stage_conf,
+                            name="Model Confidence",
+                            line={"width": 1.3, "color": "rgba(255, 255, 255, 0.65)"},
+                            fill="tozeroy",
+                            fillcolor="rgba(255, 255, 255, 0.25)",
+                        ),
+                        row=2,
+                        col=1,
+                    )
+                    fig_h.add_hline(
+                        y=0.55,
+                        row=2,
+                        col=1,
+                        line_dash="dash",
+                        line_width=1.1,
+                        line_color="rgba(255, 255, 255, 0.38)",
+                        annotation_text="0.55",
+                        annotation_position="top right",
+                        annotation_font={"size": 10, "color": TEXT_MUTED},
+                    )
+
+                    style_editorial_chart(fig_h, title=chart_title, height=460)
+                    fig_h.update_yaxes(
+                        tickvals=[0, 1, 2, 3, 4],
+                        ticktext=STAGE_NAMES,
+                        autorange="reversed",
+                        showgrid=True,
+                        gridcolor="rgba(255, 255, 255, 0.04)",
+                        zeroline=False,
+                        color=TEXT_MUTED,
+                        row=1,
+                        col=1,
+                    )
+                    fig_h.update_yaxes(
+                        title_text="Conf",
+                        range=[0.0, 1.05],
+                        tickvals=[0.0, 0.55, 1.0],
+                        showgrid=True,
+                        gridcolor="rgba(255, 255, 255, 0.04)",
+                        zeroline=False,
+                        color=TEXT_MUTED,
+                        row=2,
+                        col=1,
+                    )
+                    fig_h.update_xaxes(showgrid=False, zeroline=False, color=TEXT_MUTED, row=1, col=1)
+                    fig_h.update_xaxes(title_text="Epoch (30s)", showgrid=False, zeroline=False, color=TEXT_MUTED, row=2, col=1)
+                    st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
+
                 # Strict conditional visibility: NO GT metrics shown unless .txt was uploaded & aligned
                 if gt_eval is None:
                     k1, k2, k3 = st.columns(3)
@@ -1562,25 +1659,11 @@ elif screen == SCREENS[9]:
                     k2.metric("NREM CAP Rate", f"{cap_rate_pct:.1f}%", delta=f"{len(pred.get('cap_events', []))} events")
                     k3.metric("Mean Confidence", f"{mean_conf:.3f}", delta=f"{len(pred['low_confidence_epochs'])} low-conf")
 
-                    fig_h = go.Figure()
-                    fig_h.add_trace(go.Scatter(
-                        y=pred["stage_preds"],
-                        name="Predicted Hypnogram (NIDRA)",
-                        line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
-                    ))
-                    # Smooth spline confidence overlay scaled onto stage axis [4 -> 0]
-                    conf_y = 4.0 * (1.0 - pred["stage_confidence"])
-                    fig_h.add_trace(go.Scatter(
-                        y=conf_y,
-                        name="Model Confidence (Spline Overlay)",
-                        line={"shape": "spline", "smoothing": 1.15, "width": 2.0, "color": LAVENDER_ACCENT},
-                        fill="tozeroy",
-                        fillcolor="rgba(113, 113, 122, 0.08)",
-                    ))
-                    fig_h.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
-                    fig_h.update_layout(xaxis_title="Epoch (30s)")
-                    style_editorial_chart(fig_h, title=f"Estimated Hypnogram & Inference Confidence — {uploaded_edf.name}", height=360)
-                    st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
+                    _render_screen9_stacked_hypnogram(
+                        pred["stage_preds"],
+                        pred["stage_confidence"],
+                        chart_title=f"Estimated Hypnogram & Inference Confidence — {uploaded_edf.name}",
+                    )
                 else:
                     st.markdown("**Ground-Truth Evaluation (vs. Uploaded Reference .txt)**")
                     st.caption("Computed post-hoc against uploaded reference annotations (zero model leakage)")
@@ -1591,23 +1674,12 @@ elif screen == SCREENS[9]:
                     g4.metric("Macro Recall", f"{gt_eval['stage_macro_recall']:.4f}")
 
                     gt_st = gt_eval["gt_stage_array"]
-                    fig_h = go.Figure()
-                    fig_h.add_trace(go.Scatter(
-                        y=np.where(gt_st >= 0, gt_st, np.nan),
-                        name="Ground Truth (.txt)",
-                        line={"shape": "hv", "width": 2.3, "color": VIOLET_PRIMARY},
-                        fill="tozeroy",
-                        fillcolor="rgba(255, 255, 255, 0.08)",
-                    ))
-                    fig_h.add_trace(go.Scatter(
-                        y=pred["stage_preds"],
-                        name="Predicted (NIDRA)",
-                        line={"shape": "hv", "width": 2.0, "dash": "dot", "color": LAVENDER_ACCENT},
-                    ))
-                    fig_h.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
-                    fig_h.update_layout(xaxis_title="Epoch (30s)")
-                    style_editorial_chart(fig_h, title=f"Hypnogram Comparison — {uploaded_edf.name}", height=350)
-                    st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
+                    _render_screen9_stacked_hypnogram(
+                        pred["stage_preds"],
+                        pred["stage_confidence"],
+                        chart_title=f"Hypnogram Comparison & Confidence — {uploaded_edf.name}",
+                        gt_stages=gt_st,
+                    )
 
                     stage_bars = [
                         (row["Stage"], row["F1"] * 100.0, f"{row['F1']:.3f}")
