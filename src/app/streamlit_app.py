@@ -15,7 +15,6 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-import streamlit.components.v1 as components
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -40,7 +39,7 @@ TEXT_PRIMARY = "#FFFFFF"
 TEXT_MUTED = "#A1A1AA"
 
 # ---------------------------------------------------------------------------
-# Full-screen inference loading overlay (injected via components.html iframe
+# Full-screen inference loading overlay (injected via st.iframe iframe
 # into window.parent.document so it covers the entire Streamlit page).
 # ---------------------------------------------------------------------------
 _NIDRA_LOADER_HTML = """
@@ -101,7 +100,7 @@ _NIDRA_LOADER_HTML = """
 """
 
 # ---------------------------------------------------------------------------
-# Overlay removal — injected via components.html in the finally block so the
+# Overlay removal — injected via st.iframe in the finally block so the
 # moon overlay unmounts immediately after inference finishes or errors out.
 # ---------------------------------------------------------------------------
 _NIDRA_LOADER_REMOVE_HTML = """
@@ -575,7 +574,7 @@ for idx_s, s_label in enumerate(SCREENS):
     if nav_cols[idx_s].button(
         s_label,
         key=f"nav_btn_{idx_s}",
-        use_container_width=True,
+        width="stretch",
         type="primary" if is_active else "secondary",
     ):
         st.session_state["active_screen"] = s_label
@@ -607,7 +606,7 @@ if screen == SCREENS[0]:
             """,
             unsafe_allow_html=True,
         )
-        components.html(
+        st.iframe(
             """
             <script>
             (function() {
@@ -640,7 +639,8 @@ if screen == SCREENS[0]:
             })();
             </script>
             """,
-            height=0,
+            width=1,
+            height=1,
         )
 
     with mid_col:
@@ -730,13 +730,13 @@ if screen == SCREENS[0]:
             unsafe_allow_html=True,
         )
         st.markdown('<div class="nidra-card"><div class="nidra-card-title">Quick Navigation</div><div class="nidra-card-sub">Jump directly to live analysis or benchmarks</div></div>', unsafe_allow_html=True)
-        if st.button("Open Raw EDF Upload (Screen 9)", use_container_width=True, key="home_jump_9"):
+        if st.button("Open Raw EDF Upload (Screen 9)", width="stretch", key="home_jump_9"):
             st.session_state["active_screen"] = SCREENS[9]
             st.rerun()
-        if st.button("Open Live Inference (Screen 4)", use_container_width=True, key="home_jump_4"):
+        if st.button("Open Live Inference (Screen 4)", width="stretch", key="home_jump_4"):
             st.session_state["active_screen"] = SCREENS[4]
             st.rerun()
-        if st.button("Open Cross-Condition Test (Screen 8)", use_container_width=True, key="home_jump_8"):
+        if st.button("Open Cross-Condition Test (Screen 8)", width="stretch", key="home_jump_8"):
             st.session_state["active_screen"] = SCREENS[8]
             st.rerun()
 
@@ -804,11 +804,11 @@ elif screen == SCREENS[1]:
         fillcolor="rgba(113, 113, 122, 0.08)",
     ))
     style_editorial_chart(fig, title="Sleep Disorder Cohort Distribution", height=360)
-    st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CFG)
+    st.plotly_chart(fig, width="stretch", config=PLOTLY_CFG)
 
     if not prep_df.empty:
         with st.expander("Inspect Preprocessing Summary Table"):
-            st.dataframe(prep_df, use_container_width=True, height=280)
+            st.dataframe(prep_df, width="stretch", height=280)
 
     n_healthy = sum(p.get("n_healthy", 0) for p in parts.values())
     n_path = sum(p.get("n_pathological", 0) for p in parts.values())
@@ -903,13 +903,13 @@ elif screen == SCREENS[2]:
         t2, t3, t4 = st.tabs(["Phase 2: Baselines", "Phase 3: Temporal", "Phase 4: NIDRA (E3–E8)"])
         with t2:
             if not p2.empty:
-                st.dataframe(p2, use_container_width=True)
+                st.dataframe(p2, width="stretch")
         with t3:
             if not p3.empty:
-                st.dataframe(p3, use_container_width=True)
+                st.dataframe(p3, width="stretch")
         with t4:
             if not p4.empty:
-                st.dataframe(p4, use_container_width=True)
+                st.dataframe(p4, width="stretch")
 
     s2_insights = [
         "All PSG recordings are standardized to 100 Hz (50 Hz notch, 0.3–35 Hz EEG/EOG, 10–45 Hz chin EMG) with explicit channel-presence masks.",
@@ -970,7 +970,7 @@ elif screen == SCREENS[3]:
     fig_hyp.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
     fig_hyp.update_layout(xaxis_title="Epoch (30s)")
     style_editorial_chart(fig_hyp, title=f"Ground-Truth Hypnogram — {rec_id}", height=320)
-    st.plotly_chart(fig_hyp, use_container_width=True, config=PLOTLY_CFG)
+    st.plotly_chart(fig_hyp, width="stretch", config=PLOTLY_CFG)
 
     t = np.arange(3000) / 100.0
     fig_sig = go.Figure()
@@ -1003,7 +1003,7 @@ elif screen == SCREENS[3]:
     fig_sig.update_layout(xaxis_title="Time (s)")
     fig_sig.update_yaxes(showticklabels=False)
     style_editorial_chart(fig_sig, title=f"Stacked PSG Signal Traces — Epoch {ep_idx}", height=340)
-    st.plotly_chart(fig_sig, use_container_width=True, config=PLOTLY_CFG)
+    st.plotly_chart(fig_sig, width="stretch", config=PLOTLY_CFG)
 
     active_stage = STAGE_NAMES[y_stage[ep_idx]] if y_stage[ep_idx] >= 0 else "UNSCORED/MT"
     cap_pos = int((y_cap[ep_idx] > 0).sum())
@@ -1064,11 +1064,11 @@ elif screen == SCREENS[4]:
             )
         with b4:
             st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
-            run_s4 = st.button("Run Inference", use_container_width=True)
+            run_s4 = st.button("Run Inference", width="stretch")
 
         if run_s4:
             # Show full-screen animated overlay while inference runs
-            components.html(_NIDRA_LOADER_HTML, height=0)
+            st.iframe(_NIDRA_LOADER_HTML, width=1, height=1)
             try:
                 from src.inference.predictor import SomniMapPredictor
 
@@ -1113,7 +1113,7 @@ elif screen == SCREENS[4]:
                 fig.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
                 fig.update_layout(xaxis_title="Epoch (30s)")
                 style_editorial_chart(fig, title=f"Hypnogram Comparison — {rec_id}", height=360)
-                st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CFG)
+                st.plotly_chart(fig, width="stretch", config=PLOTLY_CFG)
 
                 s4_insights = [
                     f"On {rec_id}, NIDRA achieves {acc*100:.2f}% epoch accuracy ({'strong hypnogram alignment >= 80%' if acc >= 0.80 else 'moderate alignment — inspect transitional boundaries'}) with mean calibrated confidence {mean_c:.3f}.",
@@ -1124,7 +1124,7 @@ elif screen == SCREENS[4]:
                 render_key_insights("Key Insights", s4_insights)
             finally:
                 # Always dismiss the overlay — on success or on error
-                components.html(_NIDRA_LOADER_REMOVE_HTML, height=0)
+                st.iframe(_NIDRA_LOADER_REMOVE_HTML, width=1, height=1)
 
 
 # ---------------------------------------------------------------------------
@@ -1212,7 +1212,7 @@ elif screen == SCREENS[5]:
             marker={"size": 6, "color": LAVENDER_ACCENT},
         ))
         style_editorial_chart(fig_cap, title="Post-Processing Pipeline Progression (Validation)", height=330)
-        st.plotly_chart(fig_cap, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_cap, width="stretch", config=PLOTLY_CFG)
 
         sub_p = sel_data["per_subtype"]
         a1_f1 = sub_p["A1"]["f1"]
@@ -1243,7 +1243,7 @@ elif screen == SCREENS[5]:
                 }
                 for d in pipelines.values()
             ]
-            st.dataframe(pd.DataFrame(comp_rows), use_container_width=True)
+            st.dataframe(pd.DataFrame(comp_rows), width="stretch")
 
         render_key_insights(
             "Key Insights",
@@ -1288,11 +1288,11 @@ elif screen == SCREENS[6]:
             title=f"Channel Attribution — {sel_case['tag']} (True={sel_case['true']}, Pred={sel_case['pred']})",
             height=340,
         )
-        st.plotly_chart(fig_xai, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_xai, width="stretch", config=PLOTLY_CFG)
 
         match_img = next((p for p in case_imgs if sel_tag in p.stem), case_imgs[0] if case_imgs else None)
         if match_img is not None:
-            st.image(str(match_img), caption=f"1D Grad-CAM & IG Trace — {match_img.stem}", use_container_width=True)
+            st.image(str(match_img), caption=f"1D Grad-CAM & IG Trace — {match_img.stem}", width="stretch")
         else:
             st.info("Grad-CAM image not found for selected case.")
 
@@ -1347,7 +1347,7 @@ elif screen == SCREENS[7]:
         ))
         fig_cal.update_layout(xaxis_title="Predicted Confidence", yaxis_title="Empirical Accuracy")
         style_editorial_chart(fig_cal, title="Reliability Calibration Curve", height=340)
-        st.plotly_chart(fig_cal, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_cal, width="stretch", config=PLOTLY_CFG)
 
     per_cls = test_ref.get("per_class", {})
     if per_cls:
@@ -1372,7 +1372,7 @@ elif screen == SCREENS[7]:
         ))
         fig_cls.update_yaxes(range=[0, 105], title_text="Score (%)")
         style_editorial_chart(fig_cls, title="Per-Stage Calibration & Classification Performance", height=340)
-        st.plotly_chart(fig_cls, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_cls, width="stretch", config=PLOTLY_CFG)
 
     cm = test_ref.get("confusion_matrix")
     if cm and len(cm) == 5:
@@ -1391,7 +1391,7 @@ elif screen == SCREENS[7]:
         fig_cm.update_yaxes(autorange="reversed", title_text="Actual Stage")
         fig_cm.update_xaxes(title_text="Predicted Stage")
         style_editorial_chart(fig_cm, title="Confusion Matrix (Epoch Stage Classification)", height=340)
-        st.plotly_chart(fig_cm, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_cm, width="stretch", config=PLOTLY_CFG)
 
     if cal:
         s7_insights = [
@@ -1459,7 +1459,7 @@ elif screen == SCREENS[8]:
         ))
         fig_cc.update_yaxes(range=[0, 110], title_text="Score (%)")
         style_editorial_chart(fig_cc, title="Cross-Condition Accuracy & Macro-F1 — Sleep Disorders", height=340)
-        st.plotly_chart(fig_cc, use_container_width=True, config=PLOTLY_CFG)
+        st.plotly_chart(fig_cc, width="stretch", config=PLOTLY_CFG)
 
         worst_s = min(subj_list, key=lambda x: x["macro_f1"])
         best_s = max(subj_list, key=lambda x: x["macro_f1"])
@@ -1530,7 +1530,7 @@ elif screen == SCREENS[9]:
 
             if info["compatible"] and st.button("Run NIDRA + Multimodal Analysis"):
                 # Show full-screen animated overlay while inference runs
-                components.html(_NIDRA_LOADER_HTML, height=0)
+                st.iframe(_NIDRA_LOADER_HTML, width=1, height=1)
                 res = predict_from_edf(tmp_path, stride_epochs=stride_opt, cfg=CFG)
                 pred = res["predictions"]
                 phys = analyze_multimodal_physiology(
@@ -1580,7 +1580,7 @@ elif screen == SCREENS[9]:
                     fig_h.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
                     fig_h.update_layout(xaxis_title="Epoch (30s)")
                     style_editorial_chart(fig_h, title=f"Estimated Hypnogram & Inference Confidence — {uploaded_edf.name}", height=360)
-                    st.plotly_chart(fig_h, use_container_width=True, config=PLOTLY_CFG)
+                    st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
                 else:
                     st.markdown("**Ground-Truth Evaluation (vs. Uploaded Reference .txt)**")
                     st.caption("Computed post-hoc against uploaded reference annotations (zero model leakage)")
@@ -1607,7 +1607,7 @@ elif screen == SCREENS[9]:
                     fig_h.update_yaxes(tickvals=[0, 1, 2, 3, 4], ticktext=STAGE_NAMES, autorange="reversed")
                     fig_h.update_layout(xaxis_title="Epoch (30s)")
                     style_editorial_chart(fig_h, title=f"Hypnogram Comparison — {uploaded_edf.name}", height=350)
-                    st.plotly_chart(fig_h, use_container_width=True, config=PLOTLY_CFG)
+                    st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
 
                     stage_bars = [
                         (row["Stage"], row["F1"] * 100.0, f"{row['F1']:.3f}")
@@ -1647,13 +1647,13 @@ elif screen == SCREENS[9]:
                             else {"Stage": st_name, "mean_hr_bpm": np.nan, "sdnn_ms": np.nan, "rmssd_ms": np.nan}
                             for st_name in present_stages
                         ]
-                        st.dataframe(pd.DataFrame(ecg_rows), use_container_width=True)
+                        st.dataframe(pd.DataFrame(ecg_rows), width="stretch")
 
                 md_rep = build_analysis_report_markdown(res, phys, recording_name=uploaded_edf.name, gt_eval=gt_eval)
                 js_rep = build_analysis_summary_json(res, phys, recording_name=uploaded_edf.name, gt_eval=gt_eval)
                 d1, d2 = st.columns(2)
-                d1.download_button("Download Markdown Report (.md)", md_rep, file_name=f"nidra_{uploaded_edf.name}_report.md", use_container_width=True)
-                d2.download_button("Download JSON Summary (.json)", js_rep, file_name=f"nidra_{uploaded_edf.name}_summary.json", use_container_width=True)
+                d1.download_button("Download Markdown Report (.md)", md_rep, file_name=f"nidra_{uploaded_edf.name}_report.md", width="stretch")
+                d2.download_button("Download JSON Summary (.json)", js_rep, file_name=f"nidra_{uploaded_edf.name}_summary.json", width="stretch")
 
                 sp = pred["stage_percentages"]
                 s9_insights = [
@@ -1680,7 +1680,7 @@ elif screen == SCREENS[9]:
 
                 render_key_insights("Key Insights & Multimodal Vitals", s9_insights)
                 # Dismiss the loading overlay now that all results are rendered
-                components.html(_NIDRA_LOADER_REMOVE_HTML, height=0)
+                st.iframe(_NIDRA_LOADER_REMOVE_HTML, width=1, height=1)
         finally:
             if tmp_path is not None:
                 tmp_path.unlink(missing_ok=True)
