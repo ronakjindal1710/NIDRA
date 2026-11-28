@@ -62,15 +62,11 @@ _NIDRA_LOADER_HTML = """
         '  align-items:center;justify-content:center;',
         '  z-index:9999;color:#fff;',
         '}',
-        '.nidra-moon-icon{animation:gentle-float 3s ease-in-out infinite;margin-bottom:20px;}',
+        '.nidra-moon-icon{margin-bottom:20px;}',
         '.nidra-star-1{animation:subtle-twinkle 2.2s ease-in-out infinite;}',
         '.nidra-star-2{animation:subtle-twinkle 2.2s ease-in-out 1.1s infinite;}',
         '.nidra-loader-title{font-size:16px;font-weight:500;letter-spacing:0.02em;}',
         '.nidra-loader-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px;}',
-        '@keyframes gentle-float{',
-        '  0%,100%{transform:translateY(0px);opacity:0.9;}',
-        '  50%{transform:translateY(-5px);opacity:1;}',
-        '}',
         '@keyframes subtle-twinkle{',
         '  0%,100%{opacity:0.2;}',
         '  50%{opacity:1;}',
@@ -84,10 +80,14 @@ _NIDRA_LOADER_HTML = """
 
     var el = pd.createElement('div');
     el.id = 'nidra-inference-overlay';
-    /* Moon: filled white crescent (two-arc closed path) + stroke-less fill */
-    el.innerHTML = '<svg class="nidra-moon-icon" width="80" height="80" viewBox="0 0 48 48" fill="none">'
-        + '<path d="M34 29.5A13 13 0 0 1 18.5 14a13 13 0 0 0 15.5 15.5Z"'
-        + ' fill="#FFFFFF"/>'
+    /* Still solid white filled crescent moon (via mask) + twinkling stars */
+    el.innerHTML = '<svg class="nidra-moon-icon" width="84" height="84" viewBox="0 0 48 48" fill="none">'
+        + '<defs><mask id="nidra-crescent-mask">'
+        + '<rect width="48" height="48" fill="black"/>'
+        + '<circle cx="21" cy="26" r="14" fill="white"/>'
+        + '<circle cx="27.5" cy="19.5" r="11.5" fill="black"/>'
+        + '</mask></defs>'
+        + '<circle cx="21" cy="26" r="14" fill="#FFFFFF" mask="url(#nidra-crescent-mask)"/>'
         + '<path class="nidra-star-1" d="M31 9v5M28.5 11.5h5"'
         + ' stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>'
         + '<path class="nidra-star-2" d="M38 17v4M36 19h4"'
