@@ -25,7 +25,7 @@ The project now includes:
 | Phase / Stage | Description | Status | Key Outputs |
 |---|---|---|---|
 | **Phase 0–3** | Audit, Preprocessing, Baselines, Temporal Models | ✅ **Complete** | `data/splits/split_manifest.json`, `results/phase2_baselines.csv`, `results/phase3_temporal.csv` |
-| **Phase 4** | Flagship `SomniMapNet` & Ablations (E3–E8) | ✅ **Complete** | `results/phase4_somnimap.csv`, 9 checkpoints |
+| **Phase 4** | Flagship `NIDRANet` & Ablations (E3–E8) | ✅ **Complete** | `results/phase4_somnimap.csv`, 9 checkpoints |
 | **Phase 5–6** | CAP Eval, 1D Grad-CAM, IG, Temperature Scaling | ✅ **Complete** | `results/phase5_cap_eval_val.json`, `results/xai/` |
 | **Phase 7–8** | Dashboard & Single-Shot Locked Test Eval | ✅ **Complete** | `results/phase8_test_locked_metrics.json`, `results/FINAL_RESEARCH_REPORT.md` |
 | **Post-P8 Stage 1–2** | Portable Config, `nfle25` Fix, Zero-Retrain `val` Benchmarks | ✅ **Complete** | `src/config.py`, `checkpoints/registry.json`, `results/stage2_postproc_val.json` |
@@ -35,7 +35,7 @@ The project now includes:
 ---
 
 ## Optional Future Work (Stage 3 — Requires Explicit Approval)
-- GPU retraining of `SomniMapNet` with class-weighted/focal+dice CAP loss (to further boost `A2` sensitivity at model level) and N1-balanced sampling, followed by an authorized versioned evaluation.
+- GPU retraining of `NIDRANet` with class-weighted/focal+dice CAP loss (to further boost `A2` sensitivity at model level) and N1-balanced sampling, followed by an authorized versioned evaluation.
 
 ---
 
@@ -51,5 +51,5 @@ The project now includes:
   - *External unseen partial-channel demo:* Sleep-EDF Expanded (`SC4001E0-PSG.edf`, `SC4011E0-PSG.edf`, `SC4021E0-PSG.edf`), which cleanly triggers the domain-shift warning (`4/5` canonical EEG missing, fallback montage, `REM=64.08%`, `N2=7.17%`).
 
 ### Requires Stage 3 GPU Retraining Later (Not Run Automatically)
-- Pushing `A2` subtype F1 beyond the post-processing ceiling (`~0.27–0.29` on `val`) and improving fine-grained per-event precision (`0.4558` on `val`) requires GPU retraining of `SomniMapNet` with class-weighted / Focal + Dice CAP loss (`cap_weight` increased from `0.3` to `1.0`) and N1-balanced sampling.
+- Pushing `A2` subtype F1 beyond the post-processing ceiling (`~0.27–0.29` on `val`) and improving fine-grained per-event precision (`0.4558` on `val`) requires GPU retraining of `NIDRANet` with class-weighted / Focal + Dice CAP loss (`cap_weight` increased from `0.3` to `1.0`) and N1-balanced sampling.
 - Improving cross-montage generalization to single-EEG external datasets (such as Sleep-EDF `Fpz-Cz`) without triggering domain-shift warnings requires montage-agnostic / channel-dropout augmentation during training.

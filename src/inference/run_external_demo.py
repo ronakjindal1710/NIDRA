@@ -1,6 +1,6 @@
 """Stage 6 — Unseen External Dataset Demo on PhysioNet Sleep-EDF Expanded (3 subjects).
 
-Evaluates raw-EDF SomniMapNet inference on 3 genuinely unseen external recordings
+Evaluates raw-EDF NIDRANet inference on 3 genuinely unseen external recordings
 (zero overlap with CAP Sleep). Reports domain-shift caveats and keeps results
 strictly separate from Phase 8 CAP `test_locked`.
 """
@@ -109,7 +109,7 @@ def main() -> None:
     summary = {
         "dataset": "PhysioNet Sleep-EDF Expanded (External Unseen Demo)",
         "domain_shift_notes": [
-            "Sleep-EDF uses Fpz-Cz / Pz-Oz EEG (100 Hz) and horizontal EOG + submental EMG, whereas SomniMapNet was trained on CAP Sleep C4-A1/F4-C4/C4-P4/Fp2-F4 + ROC-LOC + EMG1-EMG2 (3/6 canonical channels absent and masked to 0).",
+            "Sleep-EDF uses Fpz-Cz / Pz-Oz EEG (100 Hz) and horizontal EOG + submental EMG, whereas NIDRANet was trained on CAP Sleep C4-A1/F4-C4/C4-P4/Fp2-F4 + ROC-LOC + EMG1-EMG2 (3/6 canonical channels absent and masked to 0).",
             "Sleep-EDF does not contain CAP A1/A2/A3 ground-truth labels; CAP outputs are exploratory only.",
         ],
         "aggregate_sleep_staging": {

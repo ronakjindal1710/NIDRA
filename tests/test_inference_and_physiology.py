@@ -228,11 +228,11 @@ def test_predictor_loads_unregistered_no_chan_attn_w10_checkpoint() -> None:
     from src.inference.predictor import SomniMapPredictor
 
     cfg = load_config()
-    ckpt_p = Path(cfg["paths"]["project_root"]) / "checkpoints" / "phase4_SomniMapNet_bilstm_w10_E3_w10_best.pt"
+    ckpt_p = Path(cfg["paths"]["project_root"]) / "checkpoints" / "phase4_NIDRANet_bilstm_w10_E3_w10_best.pt"
     if not ckpt_p.exists():
-        pytest.skip("phase4_SomniMapNet_bilstm_w10_E3_w10_best.pt not present")
+        pytest.skip("phase4_NIDRANet_bilstm_w10_E3_w10_best.pt not present")
 
-    pred_wrapper = SomniMapPredictor(ckpt_name="phase4_SomniMapNet_bilstm_w10_E3_w10_best.pt", device="cpu", cfg=cfg)
+    pred_wrapper = SomniMapPredictor(ckpt_name="phase4_NIDRANet_bilstm_w10_E3_w10_best.pt", device="cpu", cfg=cfg)
     assert pred_wrapper.in_channels == 1
     assert pred_wrapper.chan_attn is False
     assert pred_wrapper.window_epochs == 10

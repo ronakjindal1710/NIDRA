@@ -87,7 +87,7 @@
         "warnings": []
       },
       "provenance": {
-        "checkpoint": "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt",
+        "checkpoint": "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt",
         "context_type": "bilstm",
         "in_channels": 6,
         "temperature": 1.1757,
@@ -234,7 +234,7 @@
         ]
       },
       "provenance": {
-        "checkpoint": "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt",
+        "checkpoint": "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt",
         "context_type": "bilstm",
         "in_channels": 6,
         "temperature": 1.1757,

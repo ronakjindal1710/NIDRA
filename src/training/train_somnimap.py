@@ -1,4 +1,4 @@
-"""Phase 4 — SomniMapNet training script.
+"""Phase 4 — NIDRANet training script.
 
 Ablations supported via CLI flags:
   --context_type   bilstm | tcn | transformer | none   (E3: bottleneck choice)
@@ -9,7 +9,7 @@ Ablations supported via CLI flags:
   --window_epochs  int (default 20)                    (E3-window: context size ablation)
 
 MLflow experiment: SomniMap_Phase4_Flagship
-Checkpoints: checkpoints/phase4_SomniMapNet_<context>_<suffix>_best.pt
+Checkpoints: checkpoints/phase4_NIDRANet_<context>_<suffix>_best.pt
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from torch.utils.data import DataLoader
 import yaml
 
 from src.data.dataset import SomniMapSequenceDataset
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import NIDRANet
 from src.training.losses import compute_class_weights_from_records
 from src.training.metrics import compute_sleep_metrics, flatten_metrics_row
 from src.training.mlflow_utils import log_run_to_mlflow, save_confusion_matrix_plot
@@ -155,7 +155,7 @@ def train_somnimap(
     in_ch = sample["x"].shape[1]  # [T_ep, C, 3000] -> C
 
     # Build model (optionally disable channel attention for E7)
-    model = SomniMapNet(
+    model = NIDRANet(
         in_channels=in_ch,
         context_type=context_type,
         use_cap_head=use_cap_head,
@@ -179,7 +179,7 @@ def train_somnimap(
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max_epochs)
 
-    run_name = f"SomniMapNet_{context_type}_w{window_epochs}"
+    run_name = f"NIDRANet_{context_type}_w{window_epochs}"
     if run_suffix:
         run_name += f"_{run_suffix}"
     ckpt_path = proj_root / "checkpoints" / f"phase4_{run_name}_best.pt"
@@ -190,7 +190,7 @@ def train_somnimap(
     has_cap = use_cap_head and "y_cap" in train_ds[0]
 
     print(
-        f"\n=== SomniMapNet | ctx={context_type} | cap={use_cap_head} | mode={mode} "
+        f"\n=== NIDRANet | ctx={context_type} | cap={use_cap_head} | mode={mode} "
         f"| loss={loss_type} | chan_attn={not no_chan_attn} | w={window_epochs} "
         f"| params={n_params:,} | train={len(train_ds)} val={len(val_ds)} ===",
         flush=True,
@@ -253,7 +253,7 @@ def train_somnimap(
         experiment_name="SomniMap_Phase4_Flagship",
         run_name=run_name,
         params={
-            "model": "SomniMapNet",
+            "model": "NIDRANet",
             "context_type": context_type,
             "use_cap_head": use_cap_head,
             "mode": mode,
@@ -269,7 +269,7 @@ def train_somnimap(
         cm_path=cm_path,
     )
     return flatten_metrics_row(
-        f"SomniMapNet_{context_type}",
+        f"NIDRANet_{context_type}",
         "val",
         best_metrics,
         extra={
@@ -290,7 +290,7 @@ def train_somnimap(
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train SomniMapNet (Phase 4)")
+    parser = argparse.ArgumentParser(description="Train NIDRANet (Phase 4)")
     parser.add_argument("--context_type", default="bilstm", choices=["bilstm", "tcn", "transformer", "none"])
     parser.add_argument("--use_cap_head", action="store_true", default=False)
     parser.add_argument("--multi_channel", action="store_true", default=False)

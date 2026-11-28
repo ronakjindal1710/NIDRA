@@ -11,12 +11,12 @@
 We completed the full SomniMap experimental pipeline (Phases 0–8) for joint 5-class sleep staging (Wake, N1, N2, N3, REM) and Cyclic Alternating Pattern (CAP A1/A2/A3) event detection.
 
 - **Phase 2 → Phase 3 (Temporal Context):** Adding 20-epoch temporal context improved validation Macro-F1 from **0.6787** (`CNN1D`) to **0.7747** (`CNN_BiLSTM`), and `TemporalUNet` completed on GPU with **0.7585** Macro-F1 ($\kappa = 0.7757$).
-- **Phase 4 (`SomniMapNet` E3–E8 Ablations on Validation):**
+- **Phase 4 (`NIDRANet` E3–E8 Ablations on Validation):**
   - `bilstm` (0.7746) outperformed `tcn` (0.7704) and `transformer` (0.7422) bottlenecks.
   - 20-epoch windows (0.7746) outperformed 10-epoch (0.7523) and 40-epoch (0.7674) windows.
   - Multi-channel PSG with masked SE channel attention reached **0.7824** Macro-F1 (N1 F1 = 0.4558), outperforming single-EEG (0.7746, +5.0 pp N1 F1) and no-channel-attention (0.7476, **+3.48 pp**).
   - Weighted CE (0.7824) outperformed Focal Loss (0.7663).
-  - Joint dual-head `SomniMapNet` (`E8_dualhead`, stage + CAP) achieved **0.7770** Macro-F1 ($\kappa = 0.7857$) and the highest validation **N1 F1 (0.4690)**.
+  - Joint dual-head `NIDRANet` (`E8_dualhead`, stage + CAP) achieved **0.7770** Macro-F1 ($\kappa = 0.7857$) and the highest validation **N1 F1 (0.4690)**.
 - **Phase 5 (CAP Event Detection, IoU $\ge 0.5$):** On validation, `E8_dualhead` achieved **CAP Rate Pearson $r = 0.8835$** and overall event F1 = 0.2984 (A1 = 0.3276, A3 = 0.4203, Mean IoU = 0.7650, Onset error = 0.92s).
 - **Phase 6 (XAI & Calibration):** Temperature scaling ($T = 1.1757$ fitted on `val`) reduced validation ECE from **0.0287 → 0.0179**. 1D Grad-CAM and Captum Integrated Gradients highlighted physiologically meaningful EEG/EOG/EMG motifs and channel importance shares.
 - **Phase 8 (Single-Shot Locked Test Evaluation, 16 Unseen Subjects):**
@@ -40,7 +40,7 @@ We completed the full SomniMap experimental pipeline (Phases 0–8) for joint 5-
 
 ---
 
-## 3. Phase 4 — `SomniMapNet` Ablations E3–E8 (Validation)
+## 3. Phase 4 — `NIDRANet` Ablations E3–E8 (Validation)
 
 | Run Name | Ablation | Mode | Window | Loss | Chan Attn | CAP Head | Macro-F1 | $\kappa$ | N1 F1 | Params |
 |---|---|---|---:|---|---|---|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ We completed the full SomniMap experimental pipeline (Phases 0–8) for joint 5-
 
 ## 4. Phase 8 — Locked Test-Set Results (`test_locked`, 16 Subjects, Single-Shot)
 
-Evaluated **once** using `checkpoints/phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt` with temperature $T = 1.1757$:
+Evaluated **once** using `checkpoints/phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt` with temperature $T = 1.1757$:
 
 - **Overall Sleep Staging (15,623 epochs):**
   - Accuracy: **0.7893** | Weighted-F1: **0.7920**

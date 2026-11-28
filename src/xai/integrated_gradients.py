@@ -1,4 +1,4 @@
-"""Integrated Gradients (Captum) attribution wrapper for SomniMapNet."""
+"""Integrated Gradients (Captum) attribution wrapper for NIDRANet."""
 
 from __future__ import annotations
 

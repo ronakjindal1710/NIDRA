@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 import yaml
 
 from src.data.dataset import SomniMapSequenceDataset
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import NIDRANet
 from src.training.metrics import STAGE_NAMES
 from src.xai.calibration import TemperatureScaler, save_reliability_diagram
 from src.xai.gradcam_1d import GradCAM1D
@@ -86,7 +86,7 @@ def main() -> None:
     mode = "multi_channel" if args.multi_channel else "single_eeg"
     in_ch = 6 if args.multi_channel else 1
 
-    model = SomniMapNet(
+    model = NIDRANet(
         in_channels=in_ch, context_type=args.context_type, use_cap_head=args.use_cap_head
     ).to(device)
     ckpt = torch.load(args.ckpt, map_location=device, weights_only=False)

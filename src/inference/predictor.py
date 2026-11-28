@@ -1,4 +1,4 @@
-"""Standalone NIDRA (SomniMapNet) predictor for raw EDF recordings and preprocessed arrays."""
+"""Standalone NIDRA (NIDRANet) predictor for raw EDF recordings and preprocessed arrays."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import torch
 from scipy.ndimage import uniform_filter1d
 
 from src.config import get_repo_root, load_config
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import SomniMapNet as NIDRANet  # backward-compat alias
 from src.training.eval_cap import CAP_NAMES, extract_events_from_frames
 from src.training.metrics import STAGE_NAMES
 from src.inference.preprocess_edf import preprocess_raw_edf
@@ -22,7 +22,7 @@ def load_checkpoint_registry() -> dict[str, Any]:
     reg_path = get_repo_root() / "checkpoints" / "registry.json"
     if reg_path.exists():
         return json.loads(reg_path.read_text(encoding="utf-8"))
-    return {"default_inference_checkpoint": "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt", "checkpoints": {}}
+    return {"default_inference_checkpoint": "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt", "checkpoints": {}}
 
 
 def decode_cap_probabilities(
@@ -59,7 +59,7 @@ def decode_cap_probabilities(
 
 
 class SomniMapPredictor:
-    """Reusable SomniMapNet inference wrapper with provenance and calibration."""
+    """Reusable NIDRANet inference wrapper with provenance and calibration."""
 
     def __init__(
         self,
@@ -70,7 +70,7 @@ class SomniMapPredictor:
         self.cfg = cfg or load_config()
         self.registry = load_checkpoint_registry()
         self.ckpt_name = ckpt_name or self.registry.get(
-            "default_inference_checkpoint", "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt"
+            "default_inference_checkpoint", "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt"
         )
         proj_root = Path(self.cfg["paths"]["project_root"])
         self.ckpt_path = proj_root / "checkpoints" / self.ckpt_name
@@ -112,7 +112,7 @@ class SomniMapPredictor:
         self.window_epochs = int(ckpt_cfg.get("window_epochs", meta.get("window_epochs", inferred_win)))
         self.temperature = float(ckpt_cfg.get("temperature", meta.get("temperature", 1.1757)))
 
-        self.model = SomniMapNet(
+        self.model = NIDRANet(
             in_channels=self.in_channels,
             context_type=self.context_type,
             use_cap_head=self.use_cap_head,
@@ -221,7 +221,7 @@ def predict_from_edf(
     stride_epochs: int = 5,
     cfg: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """End-to-end raw-EDF preprocessing + SomniMapNet inference."""
+    """End-to-end raw-EDF preprocessing + NIDRANet inference."""
     cfg = cfg or load_config()
     pre = preprocess_raw_edf(edf_path, cfg)
     predictor = SomniMapPredictor(ckpt_name=ckpt_name, cfg=cfg)

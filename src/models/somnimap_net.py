@@ -212,3 +212,10 @@ class SomniMapNet(nn.Module):
             cap_logits = self.cap_head(d2)  # [B, 4, T_ep * 300]
             out["cap_logits"] = cap_logits.transpose(1, 2).reshape(b, t_ep, 300, -1)
         return out
+
+
+# ---------------------------------------------------------------------------
+# NIDRA alias — NIDRANet is the user-facing name; SomniMapNet is preserved as
+# the internal class name so existing .pt state_dict keys load without error.
+# ---------------------------------------------------------------------------
+NIDRANet = SomniMapNet

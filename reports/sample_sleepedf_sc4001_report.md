@@ -8,7 +8,7 @@
 ## 1. Recording & Channel Provenance
 - **File:** `SC4001E0-PSG.edf` | **Duration:** 79500.0 s (2650 × 30-s epochs)
 - **Header Sampling Rate:** 100.0 Hz | **Loaded Subset Rate:** 100.0 Hz
-- **Model Checkpoint:** `phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt` (`bilstm`, `in_channels=6`, temperature $T=1.1757$, stride=5)
+- **Model Checkpoint:** `phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt` (`bilstm`, `in_channels=6`, temperature $T=1.1757$, stride=5)
 - **Canonical Channels Mapped:** `['EOG', 'EMG_CHIN', 'EEG_C4_A1']`
 - **Optional Multimodal Channels:** `{'RESP_FLOW': 'Resp oro-nasal'}`
 - **Compatibility / Channel Warnings:**

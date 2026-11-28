@@ -8,7 +8,7 @@
 ## 1. Recording & Channel Provenance
 - **File:** `n10.edf` | **Duration:** 29400.0 s (980 × 30-s epochs)
 - **Header Sampling Rate:** 512.0 Hz | **Loaded Subset Rate:** 512.0 Hz
-- **Model Checkpoint:** `phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt` (`bilstm`, `in_channels=6`, temperature $T=1.1757$, stride=5)
+- **Model Checkpoint:** `phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt` (`bilstm`, `in_channels=6`, temperature $T=1.1757$, stride=5)
 - **Canonical Channels Mapped:** `['EEG_C4_A1', 'EEG_F4_C4', 'EEG_C4_P4', 'EEG_FP2_F4', 'EOG', 'EMG_CHIN']`
 - **Optional Multimodal Channels:** `{'ECG': 'ECG1-ECG2'}`
 

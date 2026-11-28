@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "default_inference_checkpoint": "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt",
+  "default_inference_checkpoint": "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt",
   "preprocessing": {
     "target_sfreq_hz": 100,
     "epoch_duration_sec": 30,
@@ -18,8 +18,8 @@
     ]
   },
   "checkpoints": {
-    "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt": {
-      "arch": "SomniMapNet",
+    "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt": {
+      "arch": "NIDRANet",
       "in_channels": 6,
       "mode": "multi_channel",
       "context_type": "bilstm",
@@ -32,8 +32,8 @@
       "test_locked_macro_f1": 0.7382,
       "notes": "Flagship dual-head model (Stage + CAP A1/A2/A3); used for Phase 5, 6, and 8."
     },
-    "phase4_SomniMapNet_bilstm_w20_E5_multichan_best.pt": {
-      "arch": "SomniMapNet",
+    "phase4_NIDRANet_bilstm_w20_E5_multichan_best.pt": {
+      "arch": "NIDRANet",
       "in_channels": 6,
       "mode": "multi_channel",
       "context_type": "bilstm",
@@ -42,10 +42,10 @@
       "chan_attn": true,
       "val_macro_f1": 0.7824,
       "val_n1_f1": 0.4558,
-      "notes": "Best stage-only multi-channel SomniMapNet on val."
+      "notes": "Best stage-only multi-channel NIDRANet on val."
     },
-    "phase4_SomniMapNet_bilstm_w20_E3_bilstm_best.pt": {
-      "arch": "SomniMapNet",
+    "phase4_NIDRANet_bilstm_w20_E3_bilstm_best.pt": {
+      "arch": "NIDRANet",
       "in_channels": 1,
       "mode": "single_eeg",
       "context_type": "bilstm",
@@ -55,8 +55,8 @@
       "val_macro_f1": 0.7746,
       "val_n1_f1": 0.4058
     },
-    "phase4_SomniMapNet_tcn_w20_E3_tcn_best.pt": {
-      "arch": "SomniMapNet",
+    "phase4_NIDRANet_tcn_w20_E3_tcn_best.pt": {
+      "arch": "NIDRANet",
       "in_channels": 1,
       "mode": "single_eeg",
       "context_type": "tcn",
@@ -66,8 +66,8 @@
       "val_macro_f1": 0.7704,
       "val_n1_f1": 0.4375
     },
-    "phase4_SomniMapNet_transformer_w20_E3_transformer_best.pt": {
-      "arch": "SomniMapNet",
+    "phase4_NIDRANet_transformer_w20_E3_transformer_best.pt": {
+      "arch": "NIDRANet",
       "in_channels": 1,
       "mode": "single_eeg",
       "context_type": "transformer",

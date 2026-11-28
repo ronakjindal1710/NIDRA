@@ -1,6 +1,6 @@
 """Focused validation-only CAP post-processing sweep (checks A2 & FP ceiling).
 
-Runs SomniMapNet E8_dualhead once on `val` (stride=5) and sweeps:
+Runs NIDRANet E8_dualhead once on `val` (stride=5) and sweeps:
 - smooth_frames in {5, 7}
 - bg_thresh in {0.35, 0.40, 0.45}
 - a2_mult in {1.5, 2.0, 2.5}
@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from src.config import load_config
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import NIDRANet
 from src.training.benchmark_postproc_val import eval_cap_configs, predict_recording_overlapping
 
 
@@ -29,9 +29,9 @@ def main() -> None:
     splits = json.loads(Path(cfg["paths"]["split_manifest_json"]).read_text(encoding="utf-8"))
     val_ids = splits["partitions"]["val"]["record_ids"]
 
-    ckpt_path = proj_root / "checkpoints" / "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt"
+    ckpt_path = proj_root / "checkpoints" / "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt"
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SomniMapNet(in_channels=6, context_type="bilstm", use_cap_head=True).to(device)
+    model = NIDRANet(in_channels=6, context_type="bilstm", use_cap_head=True).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model_state"])
     model.eval()

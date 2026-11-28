@@ -966,7 +966,7 @@ elif screen == SCREENS[4]:
         st.warning("No Phase 4 checkpoints found in checkpoints/.")
     else:
         ckpt_names = [c.name for c in ckpt_files]
-        default_ckpt = "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt"
+        default_ckpt = "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt"
         default_idx = ckpt_names.index(default_ckpt) if default_ckpt in ckpt_names else 0
         val_ids = [r for r in split_data["partitions"]["val"]["record_ids"] if (PROC_DIR / r / "metadata.json").exists()]
 
@@ -1184,7 +1184,7 @@ elif screen == SCREENS[6]:
     case_imgs = [p for p in imgs if p.name != "reliability_diagram.png"]
 
     if cases:
-        sel_tag = st.selectbox("Inspect Attribution Case (Provenance: phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt)", [c["tag"] for c in cases])
+        sel_tag = st.selectbox("Inspect Attribution Case (Provenance: phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt)", [c["tag"] for c in cases])
         sel_case = next(c for c in cases if c["tag"] == sel_tag)
         imp = sel_case.get("channel_importance", [])
         fig_xai = go.Figure()

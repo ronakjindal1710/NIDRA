@@ -1,4 +1,4 @@
-"""1D Grad-CAM for SomniMapNet (sleep-stage and CAP event attributions)."""
+"""1D Grad-CAM for NIDRANet (sleep-stage and CAP event attributions)."""
 
 from __future__ import annotations
 

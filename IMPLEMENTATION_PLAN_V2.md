@@ -1,7 +1,7 @@
 # SomniMap — Post-Phase-8 Implementation & Model-Improvement Plan
 
 **Created:** 2026-11-27  
-**Baseline Commit:** `1f9f263` (`SomniMapNet E8_dualhead` — Test Macro-F1 `0.7382`, N1 F1 `0.4930`, CAP Event F1 `0.3780`, A2 F1 `0.0694`)  
+**Baseline Commit:** `1f9f263` (`NIDRANet E8_dualhead` — Test Macro-F1 `0.7382`, N1 F1 `0.4930`, CAP Event F1 `0.3780`, A2 F1 `0.0694`)  
 **Goal:** Evolve SomniMap from an offline Phase 0–8 research pipeline into a reproducible, explainable, multimodal EDF analysis platform while diagnosing and improving N1 sleep staging and CAP A2/event detection.
 
 ---
@@ -46,7 +46,7 @@ Why CAP event F1 is `0.3780` on `test_locked` (`0.2984` on `val`) and `A2` is `0
 Decoupled from Streamlit:
 - `edf_loader.py`: Reads `.edf` via MNE; inspects channel labels, sampling rates, units, and duration; maps canonical EEG/EOG/EMG + optional **ECG** and **Respiratory/SpO2** channels without fabricating missing channels.
 - `preprocess_edf.py`: Exact Phase 1 preprocessing parity (50 Hz notch, 0.3–35 Hz / 10–45 Hz bandpass, 100 Hz resample, 30 s epochs, per-recording robust z-score) + per-epoch QC flags (flatline, clipping, extreme amplitude).
-- `predictor.py`: Overlapping-window `SomniMapNet` inference (CPU + optional CUDA), temperature scaling, calibrated CAP post-processing, predictive entropy/confidence, and structured JSON/DataFrame output.
+- `predictor.py`: Overlapping-window `NIDRANet` inference (CPU + optional CUDA), temperature scaling, calibrated CAP post-processing, predictive entropy/confidence, and structured JSON/DataFrame output.
 - Optional `.edf.st` / `.txt` parser strictly separated as ground-truth reference overlay (never required for inference).
 
 ### 2C. Multimodal Brain–Heart–Respiration Analytics (`src/physiology/`)
@@ -74,7 +74,7 @@ Extend the existing 8-screen dashboard:
 |---|---|---|
 | **Stage 1** | Portable paths (`src/config.py`), `base_config.yaml`, checkpoint registry, `nfle25` & CAP duration diagnostics | Safe to start once approved |
 | **Stage 2** | Zero-retrain N1 (overlap + Viterbi) & CAP (`val`-tuned thresholds/duration/smoothing) benchmarks on `val` | Needs approval for `val` tuning |
-| **Stage 3** | Optional `SomniMapNet` retraining (N1-balanced + Weighted/Focal+Dice CAP loss, ideally on GPU) | Explicit approval required |
+| **Stage 3** | Optional `NIDRANet` retraining (N1-balanced + Weighted/Focal+Dice CAP loss, ideally on GPU) | Explicit approval required |
 | **Stage 4** | Standalone `src/inference/` + `src/physiology/` + `pytest` parity & edge-case tests | Safe after Stage 1 |
 | **Stage 5** | Upgrade `src/app/streamlit_app.py` (EDF upload, multimodal plots, uncertainty, report export) | Safe after Stage 4 |
 | **Stage 6** | 3–4 external unseen EDFs (Sleep-EDF Expanded) + final docs & sample report | Explicit approval on external dataset choice |
@@ -85,4 +85,4 @@ Extend the existing 8-screen dashboard:
 
 - **Observed Post-Processing Ceiling (`val`):** Across the 72-config `val` sweep (`results/stage2_cap_sweep_val.json`), zero-retrain post-processing (`stride=5`, `smooth=7`, `bg_thresh=0.35`, `min_dur_s=2.5 s`, `merge_gap_s=1.5 s`) raises overall CAP event F1 from `0.2986` to `0.4326` (`a2_mult=2.0`, `A2` F1 `0.2662`, `predNREM` CAP-rate Pearson `r = 0.9319`) and reaches up to `A2` F1 `0.2938` (`a2_mult=2.5`, Overall F1 `0.4309`, `r = 0.9319`), where `A2` F1 plateaus around `~0.27–0.29`.
 - **Root Cause:** `E8_dualhead` was trained with unweighted `binary_cross_entropy_with_logits` (or unweighted frame loss) where `0 = none` accounts for >90% of 10 Hz frames and `A2` is the rarest, morphologically intermediate subtype (between slow-wave `A1` and fast-EEG `A3`). Matched `A2` events already show acceptable localization (median IoU `~0.71`), meaning remaining false positives/misses are genuine model-level class boundary ambiguities rather than boundary jitter.
-- **Next Highest-Leverage Experiment (Stage 3, requires explicit user approval):** Retrain `SomniMapNet` on GPU with class-weighted / Focal + Dice CAP loss (increasing `cap_weight` from `0.3` to `1.0`) and N1-balanced staging weights, keeping `test_locked` untouched until final evaluation.
+- **Next Highest-Leverage Experiment (Stage 3, requires explicit user approval):** Retrain `NIDRANet` on GPU with class-weighted / Focal + Dice CAP loss (increasing `cap_weight` from `0.3` to `1.0`) and N1-balanced staging weights, keeping `test_locked` untouched until final evaluation.

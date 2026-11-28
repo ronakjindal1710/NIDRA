@@ -25,7 +25,7 @@ from torch.utils.data import DataLoader
 
 from src.config import load_config
 from src.data.dataset import SomniMapSequenceDataset
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import NIDRANet
 from src.training.eval_cap import extract_events_from_frames, match_events
 from src.training.metrics import compute_sleep_metrics
 
@@ -201,9 +201,9 @@ def main() -> None:
     train_ids = splits["partitions"]["train"]["record_ids"]
     val_ids = splits["partitions"]["val"]["record_ids"]
 
-    ckpt_path = proj_root / "checkpoints" / "phase4_SomniMapNet_bilstm_w20_E8_dualhead_best.pt"
+    ckpt_path = proj_root / "checkpoints" / "phase4_NIDRANet_bilstm_w20_E8_dualhead_best.pt"
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SomniMapNet(in_channels=6, context_type="bilstm", use_cap_head=True).to(device)
+    model = NIDRANet(in_channels=6, context_type="bilstm", use_cap_head=True).to(device)
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model.load_state_dict(ckpt["model_state"])
     model.eval()

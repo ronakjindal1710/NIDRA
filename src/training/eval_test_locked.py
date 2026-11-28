@@ -13,7 +13,7 @@ from torch.utils.data import DataLoader
 import yaml
 
 from src.data.dataset import SomniMapSequenceDataset
-from src.models.somnimap_net import SomniMapNet
+from src.models.somnimap_net import NIDRANet
 from src.training.eval_cap import evaluate_cap_on_records, plot_cap_examples
 from src.training.metrics import STAGE_NAMES, compute_brier, compute_ece, compute_sleep_metrics
 from src.training.mlflow_utils import log_run_to_mlflow, save_confusion_matrix_plot
@@ -69,7 +69,7 @@ def main() -> None:
     mode = "multi_channel" if args.multi_channel else "single_eeg"
     in_ch = 6 if args.multi_channel else 1
 
-    model = SomniMapNet(
+    model = NIDRANet(
         in_channels=in_ch, context_type=args.context_type, use_cap_head=args.use_cap_head
     ).to(device)
     if args.no_chan_attn and model.chan_attn is not None:
@@ -127,7 +127,7 @@ def main() -> None:
     metrics["per_subject"] = per_subject_rows
 
     cm_path = proj_root / "results" / "confusion_matrices" / "phase8_test_locked_cm.png"
-    save_confusion_matrix_plot(metrics["confusion_matrix"], "SomniMapNet Test (Locked 16 Subjects)", cm_path)
+    save_confusion_matrix_plot(metrics["confusion_matrix"], "NIDRANet Test (Locked 16 Subjects)", cm_path)
 
     if args.use_cap_head:
         cap_summary, cap_rec_df, cap_examples = evaluate_cap_on_records(
