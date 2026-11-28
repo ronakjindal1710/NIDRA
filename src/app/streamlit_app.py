@@ -48,35 +48,35 @@ _NIDRA_LOADER_HTML = """
 (function () {
     var pd = window.parent.document;
 
-    /* ── styles (injected once) ─────────────────────────────────────────── */
-    if (!pd.getElementById('nidra-loader-style')) {
-        var s = pd.createElement('style');
-        s.id = 'nidra-loader-style';
-        s.textContent = [
-            '#nidra-inference-overlay{',
-            '  position:fixed;inset:0;',
-            '  background:rgba(0,0,0,0.72);',
-            '  backdrop-filter:blur(4px);',
-            '  display:flex;flex-direction:column;',
-            '  align-items:center;justify-content:center;',
-            '  z-index:9999;color:#fff;',
-            '}',
-            '.nidra-moon-icon{animation:gentle-float 3s ease-in-out infinite;margin-bottom:14px;}',
-            '.nidra-star-1{animation:subtle-twinkle 2.2s ease-in-out infinite;}',
-            '.nidra-star-2{animation:subtle-twinkle 2.2s ease-in-out 1.1s infinite;}',
-            '.nidra-loader-title{font-size:15px;font-weight:500;letter-spacing:0.01em;}',
-            '.nidra-loader-sub{font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px;}',
-            '@keyframes gentle-float{',
-            '  0%,100%{transform:translateY(0px);opacity:0.9;}',
-            '  50%{transform:translateY(-3px);opacity:1;}',
-            '}',
-            '@keyframes subtle-twinkle{',
-            '  0%,100%{opacity:0.25;}',
-            '  50%{opacity:1;}',
-            '}',
-        ].join('');
-        pd.head.appendChild(s);
-    }
+    /* ── styles (injected once; remove stale copy first so size changes apply) */
+    var oldStyle = pd.getElementById('nidra-loader-style');
+    if (oldStyle) oldStyle.remove();
+    var s = pd.createElement('style');
+    s.id = 'nidra-loader-style';
+    s.textContent = [
+        '#nidra-inference-overlay{',
+        '  position:fixed;inset:0;',
+        '  background:rgba(0,0,0,0.72);',
+        '  backdrop-filter:blur(4px);',
+        '  display:flex;flex-direction:column;',
+        '  align-items:center;justify-content:center;',
+        '  z-index:9999;color:#fff;',
+        '}',
+        '.nidra-moon-icon{animation:gentle-float 3s ease-in-out infinite;margin-bottom:20px;}',
+        '.nidra-star-1{animation:subtle-twinkle 2.2s ease-in-out infinite;}',
+        '.nidra-star-2{animation:subtle-twinkle 2.2s ease-in-out 1.1s infinite;}',
+        '.nidra-loader-title{font-size:16px;font-weight:500;letter-spacing:0.02em;}',
+        '.nidra-loader-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px;}',
+        '@keyframes gentle-float{',
+        '  0%,100%{transform:translateY(0px);opacity:0.9;}',
+        '  50%{transform:translateY(-5px);opacity:1;}',
+        '}',
+        '@keyframes subtle-twinkle{',
+        '  0%,100%{opacity:0.2;}',
+        '  50%{opacity:1;}',
+        '}',
+    ].join('');
+    pd.head.appendChild(s);
 
     /* ── overlay element ────────────────────────────────────────────────── */
     var old = pd.getElementById('nidra-inference-overlay');
@@ -84,13 +84,14 @@ _NIDRA_LOADER_HTML = """
 
     var el = pd.createElement('div');
     el.id = 'nidra-inference-overlay';
-    el.innerHTML = '<svg class="nidra-moon-icon" width="44" height="44" viewBox="0 0 48 48" fill="none">'
+    /* Moon: filled white crescent (two-arc closed path) + stroke-less fill */
+    el.innerHTML = '<svg class="nidra-moon-icon" width="80" height="80" viewBox="0 0 48 48" fill="none">'
         + '<path d="M34 29.5A13 13 0 0 1 18.5 14a13 13 0 0 0 15.5 15.5Z"'
-        + ' stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'
-        + '<path class="nidra-star-1" d="M31 11v4M29 13h4"'
+        + ' fill="#FFFFFF"/>'
+        + '<path class="nidra-star-1" d="M31 9v5M28.5 11.5h5"'
+        + ' stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>'
+        + '<path class="nidra-star-2" d="M38 17v4M36 19h4"'
         + ' stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>'
-        + '<path class="nidra-star-2" d="M37 18v3M35.5 19.5h3"'
-        + ' stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>'
         + '</svg>'
         + '<div class="nidra-loader-title">Running Inference\u2026</div>'
         + '<div class="nidra-loader-sub">Running NIDRANet\u2026</div>';
