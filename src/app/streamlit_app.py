@@ -1652,6 +1652,60 @@ elif screen == SCREENS[9]:
                     fig_h.update_xaxes(title_text="Epoch (30s)", showgrid=False, zeroline=False, color=TEXT_MUTED, row=2, col=1)
                     st.plotly_chart(fig_h, width="stretch", config=PLOTLY_CFG)
 
+                    cap_events_list = pred.get("cap_events", [])
+                    subtype_colors = {"A1": "#FFFFFF", "A2": "#A1A1AA", "A3": "#71717A"}
+                    fig_cap_tl = go.Figure()
+                    for sub_name in ("A1", "A2", "A3"):
+                        xs: list[float | None] = []
+                        ys: list[str | None] = []
+                        hover_texts: list[str | None] = []
+                        for ev in cap_events_list:
+                            ev_sub = str(
+                                ev.get("subtype_name")
+                                or {1: "A1", 2: "A2", 3: "A3"}.get(ev.get("subtype"), ev.get("subtype", ""))
+                            )
+                            if ev_sub != sub_name:
+                                continue
+                            s_sec = float(ev.get("start_s", 0.0))
+                            e_sec = float(ev.get("end_s", s_sec))
+                            dur_sec = float(ev.get("duration_s", e_sec - s_sec))
+                            ep_i = int(ev.get("epoch_idx", int(s_sec // 30.0)))
+                            xs.extend([s_sec / 30.0, e_sec / 30.0, None])
+                            ys.extend([sub_name, sub_name, None])
+                            tip = f"{sub_name} | Epoch {ep_i} | {s_sec:.1f}s–{e_sec:.1f}s ({dur_sec:.1f}s)"
+                            hover_texts.extend([tip, tip, None])
+                        fig_cap_tl.add_trace(
+                            go.Scatter(
+                                x=xs,
+                                y=ys,
+                                mode="lines+markers",
+                                name=sub_name,
+                                line={"width": 8, "color": subtype_colors[sub_name]},
+                                marker={"size": 4, "color": subtype_colors[sub_name]},
+                                text=hover_texts,
+                                hoverinfo="text",
+                                connectgaps=False,
+                            )
+                        )
+                    fig_cap_tl.update_xaxes(title_text="Epoch (30s)", range=[0, max(1, int(pred["n_epochs"]))])
+                    fig_cap_tl.update_yaxes(categoryorder="array", categoryarray=["A3", "A2", "A1"])
+                    if not cap_events_list:
+                        fig_cap_tl.add_annotation(
+                            text="No CAP Phase-A events detected (>= 2.5 s)",
+                            xref="paper",
+                            yref="paper",
+                            x=0.5,
+                            y=0.5,
+                            showarrow=False,
+                            font={"color": TEXT_MUTED, "size": 12},
+                        )
+                    style_editorial_chart(
+                        fig_cap_tl,
+                        title="Predicted 10 Hz CAP Micro-Arousal Events Across Recording",
+                        height=195,
+                    )
+                    st.plotly_chart(fig_cap_tl, width="stretch", config=PLOTLY_CFG)
+
                 # Strict conditional visibility: NO GT metrics shown unless .txt was uploaded & aligned
                 if gt_eval is None:
                     k1, k2, k3 = st.columns(3)
@@ -1720,6 +1774,33 @@ elif screen == SCREENS[9]:
                             for st_name in present_stages
                         ]
                         st.dataframe(pd.DataFrame(ecg_rows), width="stretch")
+
+                    cap_events_list = pred.get("cap_events", [])
+                    st.markdown("**Predicted CAP Phase-A Events**")
+                    if cap_events_list:
+                        cap_rows = [
+                            {
+                                "start_s": round(float(ev.get("start_s", 0.0)), 2),
+                                "end_s": round(float(ev.get("end_s", 0.0)), 2),
+                                "duration_s": round(
+                                    float(ev.get("duration_s", float(ev.get("end_s", 0.0)) - float(ev.get("start_s", 0.0)))),
+                                    2,
+                                ),
+                                "epoch": int(ev.get("epoch_idx", int(float(ev.get("start_s", 0.0)) // 30.0))),
+                                "subtype": str(
+                                    ev.get("subtype_name")
+                                    or {1: "A1", 2: "A2", 3: "A3"}.get(ev.get("subtype"), ev.get("subtype", ""))
+                                ),
+                            }
+                            for ev in cap_events_list
+                        ]
+                        st.dataframe(
+                            pd.DataFrame(cap_rows, columns=["start_s", "end_s", "duration_s", "epoch", "subtype"]),
+                            width="stretch",
+                            height=240,
+                        )
+                    else:
+                        st.caption("No CAP Phase-A events detected (>= 2.5 s).")
 
                 md_rep = build_analysis_report_markdown(res, phys, recording_name=uploaded_edf.name, gt_eval=gt_eval)
                 js_rep = build_analysis_summary_json(res, phys, recording_name=uploaded_edf.name, gt_eval=gt_eval)
